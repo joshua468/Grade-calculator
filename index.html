@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">Grade Calculator</h1>
+        <span class="logo-desc">CGPA & Academic Performance Tracker</span>
+      </div>
+      <div class="header-right">
+        <div class="select-group">
+          <label for="grading-scale">Grading Scale</label>
+          <select id="grading-scale">
+            <option value="5.0" selected>5.0 Scale (West Africa)</option>
+            <option value="4.0">4.0 Scale (US / Global)</option>
+            <option value="100">Percentage Scale (UK / SA)</option>
+          </select>
+        </div>
+        <button id="btn-reset" class="btn btn-icon" title="Reset">
+          <i data-lucide="rotate-ccw"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Row 1 -->
+      <section class="card card-cgpa">
+        <div class="card-body cgpa-display">
+          <span class="cgpa-label">Your CGPA</span>
+          <span class="cgpa-value" id="orb-cgpa-val">0.00</span>
+          <span class="cgpa-class" id="orb-class-val">No Data</span>
+        </div>
+        <div class="cgpa-meta">
+          <div class="meta-item">
+            <span class="meta-label">Scale</span>
+            <span class="meta-value" id="stat-scale-display">5.0 Max</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Standing</span>
+            <span class="meta-value" id="stat-standing-display">Good Standing</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Change</span>
+            <span class="meta-value" id="stat-delta-display">--</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-summary">
+        <div class="card-header">
+          <i data-lucide="activity" class="card-icon"></i>
+          <h3>Performance Summary</h3>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">Previous CGPA</span>
+            <span class="summary-value" id="summary-prev-cgpa">0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Change</span>
+            <span class="summary-value" id="summary-cgpa-change">0.00</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Status</span>
+            <span class="summary-value" id="summary-status-class">---</span>
+          </div>
+          <div class="summary-item highlight">
+            <span class="summary-label">Current CGPA</span>
+            <span class="summary-value" id="summary-cgpa">0.00</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card-progress">
+        <div class="card-header">
+          <i data-lucide="layers" class="card-icon"></i>
+          <h3>Degree Progress</h3>
+        </div>
+        <div class="progress-body">
+          <div class="progress-stats">
+            <div class="progress-credits">
+              <span class="credits-done" id="credits-current">0</span>
+              <span class="credits-sep">/</span>
+              <span class="credits-total" id="credits-total">120</span>
+              <span class="credits-label">credits completed</span>
+            </div>
+            <span class="progress-pct" id="credits-percentage">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-control">
+            <label for="input-target-credits">Target Credits</label>
+            <input type="number" id="input-target-credits" value="120" min="1" max="300">
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 2 -->
+      <section class="card card-classification">
+        <div class="card-header">
+          <i data-lucide="award" class="card-icon"></i>
+          <h3>Classification</h3>
+        </div>
+        <div class="class-list" id="classification-timeline"></div>
+      </section>
+
+      <section class="card card-trend">
+        <div class="card-header">
+          <i data-lucide="trending-up" class="card-icon"></i>
+          <h3>CGPA Trend</h3>
+        </div>
+        <div class="chart-wrap">
+          <svg id="trend-svg" class="trend-svg" width="100%" height="100%"></svg>
+          <div id="chart-tooltip" class="tooltip"></div>
+        </div>
+      </section>
+
+      <!-- Row 3 -->
+      <section class="card card-entry">
+        <div class="card-header">
+          <i data-lucide="plus-circle" class="card-icon"></i>
+          <h3>Add Courses</h3>
+        </div>
+        <div class="entry-tabs">
+          <button class="tab-btn active" data-mode="smart">Quick Entry</button>
+          <button class="tab-btn" data-mode="manual">Form Entry</button>
+        </div>
+        <div class="entry-panel active" id="panel-smart">
+          <p class="entry-hint">Enter one course per line: <strong>Code Grade Credits</strong></p>
+          <textarea id="smart-text-input" placeholder="MTH101 A 4&#10;PHY103 B 3&#10;CHM101 C 3" rows="4"></textarea>
+          <button id="btn-parse-smart" class="btn btn-primary">
+            <i data-lucide="terminal"></i> Add Courses
+          </button>
+        </div>
+        <div class="entry-panel" id="panel-manual">
+          <form id="manual-course-form" class="manual-form">
+            <div class="form-group">
+              <label for="course-code">Course Code</label>
+              <input type="text" id="course-code" placeholder="e.g. MTH101" required>
+            </div>
+            <div class="form-group">
+              <label for="course-grade">Grade</label>
+              <input type="text" id="course-grade" placeholder="e.g. A or 85%" required>
+            </div>
+            <div class="form-group">
+              <label for="course-credits">Credits</label>
+              <input type="number" id="course-credits" placeholder="e.g. 3" min="1" max="10" required>
+            </div>
+            <div class="form-group">
+              <label for="course-semester">Semester</label>
+              <select id="course-semester">
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5">Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary full-width">
+              <i data-lucide="plus"></i> Add Course
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card card-courses">
+        <div class="card-header">
+          <i data-lucide="book-open" class="card-icon"></i>
+          <h3>Course List</h3>
+          <div class="filter-group">
+            <select id="semester-filter">
+              <option value="all">All Semesters</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+              <option value="5">Semester 5</option>
+              <option value="6">Semester 6</option>
+              <option value="7">Semester 7</option>
+              <option value="8">Semester 8</option>
+            </select>
+          </div>
+        </div>
+        <div id="semesters-container" class="courses-container">
+          <div class="empty-state">
+            <p>No courses added yet. Use the form above to add your courses.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 4 -->
+      <section class="card card-advisor">
+        <div class="card-header">
+          <i data-lucide="cpu" class="card-icon"></i>
+          <h3>Academic Advisor</h3>
+        </div>
+        <div class="advisor-grid">
+          <div class="advisor-stat">
+            <span class="advisor-label">Target Class</span>
+            <span class="advisor-value" id="ai-target-class">First Class</span>
+          </div>
+          <div class="advisor-stat">
+            <span class="advisor-label">Probability</span>
+            <span class="advisor-value" id="ai-probability">87%</span>
+          </div>
+          <div class="advisor-stat">
+            <span class="advisor-label">Avg Needed</span>
+            <span class="advisor-value" id="ai-required-gpa">4.50</span>
+          </div>
+        </div>
+        <div class="advisor-message">
+          <div class="advisor-avatar">AI</div>
+          <p id="ai-advisor-message">Add courses to get personalized academic advice.</p>
+        </div>
+      </section>
+
+      <section class="card card-whatif">
+        <div class="card-header">
+          <i data-lucide="sliders" class="card-icon"></i>
+          <h3>What-If Simulator</h3>
+        </div>
+        <div class="whatif-body">
+          <p class="whatif-hint">See how future grades could affect your overall CGPA.</p>
+          <div class="sim-group">
+            <div class="sim-row">
+              <span class="sim-label">Remaining Credits</span>
+              <span class="sim-value" id="sim-credits-val">24</span>
+            </div>
+            <input type="range" id="sim-credits" min="0" max="150" value="24">
+          </div>
+          <div class="sim-group">
+            <div class="sim-row">
+              <span class="sim-label">Target GPA</span>
+              <span class="sim-value" id="sim-gpa-val">4.50</span>
+            </div>
+            <input type="range" id="sim-gpa" min="0" max="5.0" step="0.05" value="4.50">
+          </div>
+          <div class="sim-result">
+            <div class="sim-result-item">
+              <span class="sim-result-label">Projected CGPA</span>
+              <span class="sim-result-value" id="sim-result-cgpa">0.00</span>
+            </div>
+            <div class="sim-result-item">
+              <span class="sim-result-label">Projected Class</span>
+              <span class="sim-result-value" id="sim-result-class">No Data</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 5: Help Guide -->
+      <section class="card card-guide">
+        <div class="card-header">
+          <i data-lucide="book" class="card-icon"></i>
+          <h3>How to Use This Calculator</h3>
+        </div>
+        <div class="guide-body">
+          <div class="guide-section">
+            <h4>Adding Courses</h4>
+            <p>Use <strong>Quick Entry</strong> to paste multiple courses at once — type one per line in the format <code>Code Grade Credits</code> (e.g. <code>MTH101 A 4</code>). Or use <strong>Form Entry</strong> to add one course at a time.</p>
+          </div>
+          <div class="guide-section">
+            <h4>Switching Grading Scales</h4>
+            <p>Select your system from the dropdown: <strong>5.0 Scale</strong> (West Africa), <strong>4.0 Scale</strong> (US/Global), or <strong>Percentage Scale</strong> (UK/South Africa). Grades are converted automatically.</p>
+          </div>
+          <div class="guide-section">
+            <h4>Reading Your Results</h4>
+            <ul>
+              <li><strong>CGPA</strong> — Your overall Grade Point Average across all semesters</li>
+              <li><strong>Classification</strong> — Shows the degree class boundaries and where you currently stand</li>
+              <li><strong>Trend</strong> — Line chart showing your cumulative CGPA progress each semester</li>
+              <li><strong>What-If</strong> — Adjust sliders to predict your final CGPA based on future course performance</li>
+              <li><strong>Advisor</strong> — Estimates your probability of reaching each degree classification</li>
+            </ul>
+          </div>
+          <div class="guide-section">
+            <h4>Managing Data</h4>
+            <p>All your courses are saved automatically in your browser. Use the <strong>Reset</strong> button to clear all data and start fresh.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Grade Calculator v1.0</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
